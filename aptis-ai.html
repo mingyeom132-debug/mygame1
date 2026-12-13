@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#10172b">
+<title>Aptis AI 채점실</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1020;--panel:#141d33;--panel2:#1b2945;--line:#2d3b5d;--text:#edf2ff;--muted:#a2afca;--violet:#9b8cff;--cyan:#64d8e8;--green:#58d6a4;--red:#ff8294;--amber:#f4c66a}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 15% 0%,#25234a,transparent 40%),var(--bg);color:var(--text);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}.wrap{width:min(900px,calc(100% - 24px));margin:auto;padding:22px 0 48px}
+.hero,.panel,.result{border:1px solid var(--line);border-radius:18px;background:var(--panel)}.hero{padding:22px;background:linear-gradient(125deg,#24264c,#17243b 70%,#153847)}.eyebrow{color:var(--cyan);font-size:.72rem;font-weight:850;letter-spacing:.15em}.hero h1{font-size:clamp(1.8rem,5vw,2.5rem);line-height:1.15;margin:8px 0}.hero p{color:var(--muted);margin:8px 0 0}.toplinks{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}.linkbtn,.btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;border:1px solid var(--line);background:#24314e;color:var(--text);padding:9px 13px;border-radius:10px;font-size:.85rem;font-weight:750;cursor:pointer}.linkbtn.primary,.btn.primary{background:#6356b5;border-color:#8579db}.panel{padding:17px;margin-top:13px}.panel h2{font-size:1.1rem;margin:0 0 5px}.muted{color:var(--muted);font-size:.84rem;margin:0 0 12px}
+.tabs{display:flex;gap:8px;margin-top:15px}.tab{flex:1;padding:11px 8px;border-radius:10px;border:1px solid var(--line);background:#111a2d;color:var(--muted);font-weight:800;cursor:pointer}.tab.active{background:#302b58;color:#e5e0ff;border-color:#7669c4}
+label{display:block;font-size:.82rem;color:#cbd5eb;font-weight:700;margin:12px 0 5px}select,textarea,input{width:100%;font:inherit;color:var(--text);background:#0c1629;border:1px solid var(--line);border-radius:10px;padding:11px}textarea{min-height:190px;resize:vertical}input::placeholder,textarea::placeholder{color:#71809e}
+.prompt{border:1px solid #394b6d;background:#101b30;border-radius:12px;padding:13px;margin:12px 0}.prompt strong{color:var(--cyan);font-size:.78rem}.prompt p{margin:5px 0 0}.hint{font-size:.78rem;color:var(--muted);margin-top:7px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.btn:disabled{opacity:.45;cursor:not-allowed}.notice{border-left:3px solid var(--amber);padding:9px 11px;background:#302a1c66;color:#e9d8ad;border-radius:0 9px 9px 0;font-size:.8rem;margin-top:12px}
+.recbox{border:1px dashed #465779;border-radius:13px;padding:16px;text-align:center;background:#101a2e}.recstatus{font-size:.83rem;color:var(--muted);margin-top:8px}.timer{font-size:2rem;font-weight:900;color:var(--cyan);margin:6px}.audio{width:100%;margin-top:10px}
+.settings{display:grid;grid-template-columns:1fr 1fr;gap:10px}.settings .wide{grid-column:1/-1}.settings small{color:var(--muted);font-size:.75rem}.result{padding:17px;margin-top:14px;display:none}.scorehead{display:flex;gap:14px;align-items:center;flex-wrap:wrap}.score{width:82px;height:82px;display:grid;place-items:center;border-radius:50%;border:5px solid var(--violet);font-size:1.45rem;font-weight:900}.score small{font-size:.65rem;color:var(--muted);display:block;text-align:center}.scoretitle{font-size:1.15rem;font-weight:850}.scoregrid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:14px 0}.scoreitem{background:#0d172a;border:1px solid #293754;border-radius:10px;padding:10px}.scoreitem span{display:block;color:var(--muted);font-size:.75rem}.scoreitem b{font-size:1.15rem}.result h3{font-size:.93rem;margin:15px 0 6px;color:var(--cyan)}.result p{margin:5px 0}.result ul{padding-left:20px;margin:6px 0}.correction{background:#0d172a;border:1px solid #293754;border-radius:10px;padding:10px;margin:7px 0;font-size:.85rem}.bad{color:#ff9aaa}.good{color:#79e2b8}.modelanswer{white-space:pre-wrap;background:#0d172a;border-radius:10px;padding:12px;border:1px solid #293754}.historyitem{padding:10px;border:1px solid #293754;border-radius:10px;background:#0d172a;margin-top:8px;font-size:.8rem}.historyitem b{color:var(--cyan)}.status{font-size:.8rem;color:var(--muted);margin-top:10px;min-height:1.2em}.error{color:var(--red)}.foot{text-align:center;color:#7583a0;font-size:.73rem;margin-top:22px}
+@media(max-width:620px){.wrap{padding-top:12px}.hero{padding:18px}.panel{padding:13px}.settings{grid-template-columns:1fr}.settings .wide{grid-column:auto}.scoregrid{gap:7px}}
+</style>
+</head>
+<body>
+<main class="wrap">
+<header class="hero">
+<div class="eyebrow">APTIS FOR TEENS · AI PRACTICE COACH</div>
+<h1>Aptis AI 채점실</h1>
+<p>말하기와 쓰기 답변을 AI가 분석하고, 연습용 점수·오류 설명·개선 답변을 제공합니다. 공식 Aptis 성적표가 아닌 학습 피드백입니다.</p>
+<div class="toplinks"><a class="linkbtn" href="./index.html">← 6일 학습 플래너</a><a class="linkbtn" href="#settings">연결 설정</a></div>
+</header>
+
+<div class="tabs" role="tablist">
+<button class="tab active" id="speakingTab" type="button">🎙️ Speaking</button>
+<button class="tab" id="writingTab" type="button">✍️ Writing</button>
+</div>
+
+<section class="panel" id="speakingPanel">
+<h2>Speaking 연습</h2><p class="muted">문제를 읽고 영어로 답변을 녹음한 뒤 AI 평가를 받아보세요.</p>
+<label for="sPrompt">연습 문제</label>
+<select id="sPrompt">
+<option value="Tell me about a hobby you enjoy. Why do you like it?">Part 1 · Tell me about a hobby you enjoy. Why do you like it?</option>
+<option value="Describe a place where people are spending time together. What are they doing?">Part 2 · Describe a place where people are spending time together.</option>
+<option value="Compare studying alone with studying in a group. Which do you prefer and why?">Part 3 · Compare studying alone with studying in a group.</option>
+<option value="Some schools are thinking about having more outdoor lessons. Discuss the advantages and disadvantages and give your opinion.">Part 4 · Discuss outdoor lessons: advantages and disadvantages.</option>
+</select>
+<div class="prompt"><strong>YOUR TASK</strong><p id="sPromptText">Tell me about a hobby you enjoy. Why do you like it?</p><div class="hint">권장 답변 시간: 30~60초. 이름, 학교명, 주소 등 개인정보는 말하지 마세요.</div></div>
+<div class="recbox">
+<div class="timer" id="recordTimer">00:00</div>
+<div class="actions" style="justify-content:center"><button class="btn primary" id="recordBtn" type="button">● 녹음 시작</button><button class="btn" id="stopBtn" type="button" disabled>■ 녹음 종료</button></div>
+<div class="recstatus" id="recordStatus">마이크 권한이 필요합니다. 녹음은 평가를 위해 서버로 전송됩니다.</div>
+<audio class="audio" id="audioPreview" controls hidden></audio>
+</div>
+<div class="actions"><button class="btn primary" id="gradeSpeaking" type="button" disabled>AI로 Speaking 평가하기</button><button class="btn" id="clearSpeaking" type="button">녹음 지우기</button></div>
+<div class="notice">음성은 문자로 변환해 답변 내용·문법·어휘·일관성을 평가합니다. 이 버전은 실제 발음, 억양, 강세를 정밀 측정하지 않습니다.</div>
+</section>
+
+<section class="panel" id="writingPanel" hidden>
+<h2>Writing 연습</h2><p class="muted">문제를 선택하고 영어로 답변을 작성하면 AI가 첨삭합니다.</p>
+<label for="wPrompt">연습 문제</label>
+<select id="wPrompt">
+<option value="Write a short message to a friend about an activity you would like to do together. Explain what it is and when you can do it.">Part 1–2 · Write a short message to a friend about an activity.</option>
+<option value="You are writing a post for a school forum: Is it better to study alone or with friends? Give reasons and examples.">Part 3 · School forum: studying alone or with friends.</option>
+<option value="Your school is planning a new after-school club. Write an email giving your opinion, suggesting activities, and explaining how students could benefit.">Part 4 · Email: suggest a new after-school club.</option>
+</select>
+<div class="prompt"><strong>WRITING TASK</strong><p id="wPromptText">Write a short message to a friend about an activity you would like to do together. Explain what it is and when you can do it.</p></div>
+<label for="writingAnswer">Your answer (영어로 작성)</label>
+<textarea id="writingAnswer" maxlength="8000" placeholder="Write your answer here..."></textarea>
+<div class="hint"><span id="wordCount">0</span> words · <span id="charCount">0</span> characters · 초안은 이 브라우저에만 저장됩니다.</div>
+<div class="actions"><button class="btn primary" id="gradeWriting" type="button">AI로 Writing 첨삭하기</button><button class="btn" id="clearWriting" type="button">초안 지우기</button></div>
+</section>
+
+<section class="panel" id="settings">
+<h2>AI 채점 서버 연결</h2><p class="muted">서버 주소와 접속 코드를 한 번 설정하면 사용할 수 있습니다. OpenAI API 키는 이 페이지에 입력하지 않습니다.</p>
+<div class="settings">
+<div class="wide"><label for="apiUrl">채점 서버 주소 (Cloudflare Worker URL)</label><input id="apiUrl" type="url" placeholder="https://your-worker.workers.dev"><small>서버를 배포한 뒤 받은 주소를 입력하세요.</small></div>
+<div class="wide"><label for="appToken">서비스 접속 코드</label><input id="appToken" type="password" autocomplete="off" placeholder="서버 설정에서 만든 APP_TOKEN"><small>이 코드는 본인만 사용하세요. 브라우저 세션 동안만 보관됩니다.</small></div>
+</div>
+<div class="actions"><button class="btn primary" id="saveSettings" type="button">연결 설정 저장</button><button class="btn" id="testConnection" type="button">서버 연결 테스트</button></div>
+<div class="status" id="connectionStatus">아직 서버 연결을 확인하지 않았습니다.</div>
+</section>
+
+<section class="result" id="result" aria-live="polite"></section>
+<section class="panel" id="historyPanel"><h2>최근 연습 기록</h2><p class="muted">최근 10개의 결과가 이 브라우저에 저장됩니다. 이 기기를 다른 사람과 함께 쓴다면 기록을 지워주세요.</p><div id="historyList"></div><div class="actions"><button class="btn" id="clearHistory" type="button">기록 전체 삭제</button></div></section>
+<div class="foot">Aptis AI Practice Coach · AI 점수는 연습용 추정치이며 공식 시험 채점과 다를 수 있습니다.</div>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+const prompts = {speaking:$("sPrompt"),writing:$("wPrompt")};
+function switchTab(which){const s=which==="speaking";$("speakingPanel").hidden=!s;$("writingPanel").hidden=s;$("speakingTab").classList.toggle("active",s);$("writingTab").classList.toggle("active",!s)}
+$("speakingTab").onclick=()=>switchTab("speaking");$("writingTab").onclick=()=>switchTab("writing");
+$("sPrompt").onchange=()=>{$("sPromptText").textContent=$("sPrompt").value};
+$("wPrompt").onchange=()=>{$("wPromptText").textContent=$("wPrompt").value};
+$("writingAnswer").value=localStorage.getItem("aptis_ai_draft")||"";
+function updateCounts(){const t=$("writingAnswer").value.trim();$("wordCount").textContent=t?t.split(/\s+/).length:0;$("charCount").textContent=$("writingAnswer").value.length;localStorage.setItem("aptis_ai_draft",$("writingAnswer").value)}
+$("writingAnswer").addEventListener("input",updateCounts);updateCounts();
+$("clearWriting").onclick=()=>{if(confirm("작성한 초안을 지울까요?")){$("writingAnswer").value="";updateCounts()}};
+$("clearSpeaking").onclick=()=>{recordedBlob=null;$("audioPreview").removeAttribute("src");$("audioPreview").hidden=true;$("gradeSpeaking").disabled=true;$("recordStatus").textContent="녹음이 지워졌습니다.";};
+let mediaRecorder=null,recordedBlob=null,streamRef=null,recordStarted=0,recordInterval=null;
+function formatTime(sec){return String(Math.floor(sec/60)).padStart(2,"0")+":"+String(sec%60).padStart(2,"0")}
+function stopRecording(){if(mediaRecorder&&mediaRecorder.state!=="inactive")mediaRecorder.stop();clearInterval(recordInterval);$("recordBtn").disabled=false;$("stopBtn").disabled=true}
+$("recordBtn").onclick=async()=>{
+ try{
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!window.MediaRecorder)throw new Error("이 브라우저에서는 녹음을 지원하지 않습니다. 최신 Chrome 또는 Edge를 사용해 주세요.");
+  recordedBlob=null;$("gradeSpeaking").disabled=true;
+  streamRef=await navigator.mediaDevices.getUserMedia({audio:true});
+  const preferred=["audio/webm;codecs=opus","audio/webm","audio/mp4"];let mime=preferred.find(x=>MediaRecorder.isTypeSupported(x));
+  mediaRecorder=mime?new MediaRecorder(streamRef,{mimeType:mime}):new MediaRecorder(streamRef);
+  const chunks=[];mediaRecorder.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
+  mediaRecorder.onstop=()=>{recordedBlob=new Blob(chunks,{type:mediaRecorder.mimeType||"audio/webm"});const url=URL.createObjectURL(recordedBlob);$("audioPreview").src=url;$("audioPreview").hidden=false;$("gradeSpeaking").disabled=recordedBlob.size===0; $("recordStatus").textContent="녹음 완료 ("+(recordedBlob.size/1024/1024).toFixed(1)+" MB). 재생해서 확인한 뒤 AI 평가를 누르세요.";if(streamRef)streamRef.getTracks().forEach(t=>t.stop());};
+  mediaRecorder.start();recordStarted=Date.now();$("recordTimer").textContent="00:00";$("recordStatus").textContent="녹음 중입니다. 최대 2분까지 녹음할 수 있습니다."; $("recordBtn").disabled=true;$("stopBtn").disabled=false;
+  recordInterval=setInterval(()=>{const elapsed=Math.floor((Date.now()-recordStarted)/1000);$("recordTimer").textContent=formatTime(elapsed);if(elapsed>=120)stopRecording()},250);
+ }catch(e){$("recordStatus").textContent=e.message;$("recordStatus").classList.add("error")}
+};
+$("stopBtn").onclick=stopRecording;
+
+function settings(){const url=localStorage.getItem("aptis_ai_worker_url")||"";$("apiUrl").value=url;$("appToken").value=sessionStorage.getItem("aptis_ai_app_token")||""}
+settings();
+$("saveSettings").onclick=()=>{const u=$("apiUrl").value.trim().replace(/\/+$/,"");if(!/^https:\/\/[a-z0-9.-]+(?::\d+)?$/i.test(u)){ $("connectionStatus").textContent="https:// 로 시작하는 Worker 주소를 입력하세요.";$("connectionStatus").classList.add("error");return}localStorage.setItem("aptis_ai_worker_url",u);sessionStorage.setItem("aptis_ai_app_token",$("appToken").value.trim());$("connectionStatus").textContent="연결 설정을 저장했습니다. 서버 연결 테스트를 해보세요.";$("connectionStatus").classList.remove("error")};
+async function request(path,options){const base=localStorage.getItem("aptis_ai_worker_url");const token=sessionStorage.getItem("aptis_ai_app_token");if(!base||!token)throw new Error("먼저 채점 서버 주소와 접속 코드를 설정하세요.");const headers=new Headers(options.headers||{});headers.set("X-App-Token",token);const res=await fetch(base+path,{...options,headers});let data={};try{data=await res.json()}catch(e){}if(!res.ok)throw new Error(data.error||("서버 오류 ("+res.status+")"));return data}
+$("testConnection").onclick=async()=>{ $("connectionStatus").textContent="연결 확인 중...";$("connectionStatus").classList.remove("error");try{const r=await request("/health",{method:"GET"});$("connectionStatus").textContent=r.ok?"서버 연결 성공!":"서버 응답을 확인할 수 없습니다."}catch(e){$("connectionStatus").textContent=e.message;$("connectionStatus").classList.add("error")}};
+function node(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;return e}
+function addList(parent,title,items){parent.appendChild(node("h3","",title));const ul=node("ul");(items||[]).forEach(x=>ul.appendChild(node("li","",x)));parent.appendChild(ul)}
+function renderResult(data,mode,transcript){const box=$("result");box.innerHTML="";box.style.display="block";const head=node("div","scorehead");const score=node("div","score");score.appendChild(node("div","",String(data.total_score)+"/20"));score.appendChild(node("small","","연습 점수"));head.appendChild(score);const title=node("div","scoretitle",mode==="speaking"?"Speaking 분석 결과":"Writing 첨삭 결과");title.appendChild(node("div","hint",data.overall_comment||"AI가 답변을 분석했습니다."));head.appendChild(title);box.appendChild(head);
+ const grid=node("div","scoregrid");const labels=[["task_response","과제 수행"],["grammar","문법"],["vocabulary","어휘"],["coherence","일관성·구성"]];labels.forEach(([k,l])=>{const it=node("div","scoreitem");it.appendChild(node("span","",l));it.appendChild(node("b","",String(data.scores[k])+"/5"));grid.appendChild(it)});box.appendChild(grid);
+ if(transcript){box.appendChild(node("h3","","음성 인식 결과"));box.appendChild(node("p","modelanswer",transcript))}
+ box.appendChild(node("h3","","잘한 점"));const strengths=node("ul");(data.strengths||[]).forEach(x=>strengths.appendChild(node("li","",x)));box.appendChild(strengths);
+ addList(box,"개선할 점",data.improvements);
+ box.appendChild(node("h3","","문장 교정"));(data.corrections||[]).forEach(c=>{const el=node("div","correction");el.appendChild(node("div","bad","원문: "+c.original));el.appendChild(node("div","good","수정: "+c.corrected));el.appendChild(node("div","hint","이유: "+c.explanation));box.appendChild(el)});if(!(data.corrections||[]).length)box.appendChild(node("p","hint","뚜렷한 문장 오류가 발견되지 않았습니다."));
+ box.appendChild(node("h3","","개선 예시 답변"));box.appendChild(node("div","modelanswer",data.model_answer||""));
+ addList(box,"다음 연습 과제",data.next_practice||[]);
+ const record={mode:mode,score:data.total_score,date:new Date().toLocaleString(),comment:data.overall_comment||""};let history=[];try{history=JSON.parse(localStorage.getItem("aptis_ai_history")||"[]")}catch(e){}history.unshift(record);localStorage.setItem("aptis_ai_history",JSON.stringify(history.slice(0,10)));renderHistory();box.scrollIntoView({behavior:"smooth",block:"start"});
+}
+function renderHistory(){let list=[];try{list=JSON.parse(localStorage.getItem("aptis_ai_history")||"[]")}catch(e){}const host=$("historyList");host.innerHTML="";if(!list.length){host.appendChild(node("p","hint","아직 평가 기록이 없습니다."));return}list.forEach(x=>{const el=node("div","historyitem");el.appendChild(node("b","",x.mode==="speaking"?"Speaking":"Writing"));el.appendChild(node("span",""," · "+x.score+"/20 · "+x.date));el.appendChild(node("div","hint",x.comment));host.appendChild(el)})}
+renderHistory();$("clearHistory").onclick=()=>{if(confirm("최근 평가 기록을 모두 삭제할까요?")){localStorage.removeItem("aptis_ai_history");renderHistory()}};
+function busy(button,on,label){button.disabled=on;button.textContent=on?label:button.dataset.label}
+$("gradeWriting").dataset.label="AI로 Writing 첨삭하기";$("gradeSpeaking").dataset.label="AI로 Speaking 평가하기";
+$("gradeWriting").onclick=async()=>{const answer=$("writingAnswer").value.trim();if(answer.length<20){alert("영어 답변을 20자 이상 작성해 주세요.");return}const b=$("gradeWriting");busy(b,true,"AI가 첨삭 중...");try{const data=await request("/api/writing",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({prompt:$("wPrompt").value,answer:answer})});renderResult(data,"writing")}catch(e){alert(e.message)}finally{busy(b,false)}};
+$("gradeSpeaking").onclick=async()=>{if(!recordedBlob){alert("먼저 답변을 녹음해 주세요.");return}if(recordedBlob.size>20*1024*1024){alert("녹음 파일이 너무 큽니다. 2분 이내로 짧게 녹음해 주세요.");return}const b=$("gradeSpeaking");busy(b,true,"음성 변환 및 평가 중...");try{const fd=new FormData();const ext=recordedBlob.type.includes("mp4")?"m4a":"webm";fd.append("audio",recordedBlob,"speaking."+ext);fd.append("prompt",$("sPrompt").value);const data=await request("/api/speaking",{method:"POST",body:fd});renderResult(data.evaluation,"speaking",data.transcript)}catch(e){alert(e.message)}finally{busy(b,false)}};
+</script>
+</body></html>
