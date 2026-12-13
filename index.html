@@ -34,8 +34,10 @@ const plan=[
 <p>질문 하나를 골라 직접 답변한 뒤 녹음하세요. 녹음 파일은 AI 평가를 누를 때만 서버로 전송됩니다.</p>
 <label class="field">답변할 질문 선택</label>
 <select data-speech-prompt><option>What is your name?</option><option>Where do you live?</option><option>What do you like doing in your free time?</option><option>Tell me about your family.</option><option>What is your favourite subject?</option><option>Describe your school.</option><option>Who is your best friend?</option><option>What did you do last weekend?</option><option>What kind of music do you enjoy?</option><option>What would you like to do in the future?</option></select>
+<div class="inline-actions"><button class="btn" type="button" data-mic-check>🎙️ 마이크 권한 확인·허용</button><button class="btn" type="button" data-mic-settings>⚙️ 브라우저 설정 열기</button></div>
+<div class="inline-status" data-mic-help aria-live="polite">먼저 마이크 권한을 허용해 주세요. 권한 확인 버튼을 누르면 브라우저가 마이크 접근을 요청합니다.</div>
 <div class="inline-actions"><button class="btn primary" type="button" data-speech-start>● 녹음 시작</button><button class="btn" type="button" data-speech-stop disabled>■ 녹음 종료</button><button class="btn" type="button" data-speech-clear>녹음 지우기</button></div>
-<div class="inline-status" data-speech-status>마이크 권한이 필요합니다. 최대 2분까지 녹음할 수 있습니다.</div>
+<div class="inline-status" data-speech-status>최대 2분까지 녹음할 수 있습니다.</div>
 <audio class="inline-audio" controls hidden data-speech-audio></audio>
 <div class="inline-actions"><button class="btn primary" type="button" data-speech-grade disabled>AI 채점하기</button></div>
 <div class="inline-result" data-speech-result></div>
@@ -127,6 +129,29 @@ function wireEmbeddedPractice(){
   if(box.dataset.wired)return;box.dataset.wired="1";
   let recorder=null,stream=null,blob=null,chunks=[];
   const start=box.querySelector("[data-speech-start]"),stop=box.querySelector("[data-speech-stop]"),grade=box.querySelector("[data-speech-grade]"),status=box.querySelector("[data-speech-status]"),audio=box.querySelector("[data-speech-audio]"),result=box.querySelector("[data-speech-result]");
+  const micCheck=box.querySelector("[data-mic-check]"),micSettings=box.querySelector("[data-mic-settings]"),micHelp=box.querySelector("[data-mic-help]");
+  const explainMicError=e=>{
+   const name=e&&e.name||"";
+   if(name==="NotAllowedError"||name==="PermissionDeniedError")return "마이크 권한이 차단되어 있습니다. 브라우저 주소창 왼쪽의 사이트 정보 아이콘을 눌러 마이크를 허용한 뒤 페이지를 새로고침하세요. Chrome: 설정 → 개인정보 및 보안 → 사이트 설정 → 마이크에서 이 사이트를 허용할 수도 있습니다.";
+   if(name==="NotFoundError"||name==="DevicesNotFoundError")return "사용할 수 있는 마이크를 찾지 못했습니다. 마이크 연결과 Windows 입력 장치 설정을 확인하세요.";
+   if(location.protocol!=="https:"&&location.hostname!=="localhost")return "마이크 사용에는 HTTPS 연결이 필요합니다. GitHub Pages의 https:// 주소로 접속하세요.";
+   return (e&&e.message)||"마이크를 사용할 수 없습니다. 브라우저 권한과 입력 장치를 확인하세요.";
+  };
+  micCheck.onclick=async()=>{
+   micCheck.disabled=true;micHelp.textContent="마이크 권한을 확인하고 있습니다...";
+   try{
+    if(!navigator.mediaDevices?.getUserMedia)throw new Error("이 브라우저 또는 연결 환경에서는 마이크 접근을 지원하지 않습니다. HTTPS로 접속한 최신 Chrome/Edge를 사용하세요.");
+    const testStream=await navigator.mediaDevices.getUserMedia({audio:true});
+    testStream.getTracks().forEach(t=>t.stop());
+    micHelp.textContent="✓ 마이크 권한이 허용되었습니다. 이제 ‘녹음 시작’을 누르세요.";
+   }catch(e){micHelp.textContent=explainMicError(e)}
+   finally{micCheck.disabled=false}
+  };
+  micSettings.onclick=()=>{
+   const chromeUrl="chrome://settings/content/siteDetails?site="+encodeURIComponent(location.origin);
+   const opened=window.open(chromeUrl,"_blank");
+   micHelp.textContent=opened?"Chrome 사이트 설정을 열었습니다. 마이크를 ‘허용’으로 바꾼 뒤 이 페이지로 돌아오세요.":"브라우저가 설정 바로가기를 차단했습니다. 주소창 왼쪽 사이트 정보 아이콘 → 마이크 → 허용을 선택하세요. 또는 Chrome 설정 → 개인정보 및 보안 → 사이트 설정 → 마이크에서 변경하세요.";
+  };
   start.onclick=async()=>{try{
    if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder)throw Error("이 브라우저는 녹음을 지원하지 않습니다. 최신 Chrome/Edge에서 HTTPS로 접속해 주세요.");
    stream=await navigator.mediaDevices.getUserMedia({audio:true});chunks=[];blob=null;
