@@ -1,0 +1,7 @@
+name = "aptis-ai-grader"
+main = "src/index.js"
+compatibility_date = "2026-12-13"
+
+[vars]
+ALLOWED_ORIGIN = "https://mingyeom132-debug.github.io"
+OPENAI_MODEL = "gpt-4o-mini"
